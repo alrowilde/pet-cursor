@@ -1,0 +1,22 @@
+[package]
+name = "pet-cursor"
+version = "1.1.8"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "A tiny desktop companion with native Windows rendering and Slint settings"
+repository = "https://github.com/alrowilde/pet-cursor"
+
+[target.'cfg(windows)'.dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-18"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+incremental = false
+

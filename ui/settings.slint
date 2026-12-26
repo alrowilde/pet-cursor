@@ -1,0 +1,400 @@
+import { Button, CheckBox, ComboBox, Slider, ScrollView, LineEdit, TextEdit } from "std-widgets.slint";
+
+export struct Labels {
+    settings: string,
+    current: string,
+    latest: string,
+    checking: string,
+    unavailable: string,
+    github: string,
+    feedback: string,
+    bad: string,
+    good: string,
+    bad-hint: string,
+    good-hint: string,
+    email: string,
+    message: string,
+    send: string,
+    sending: string,
+    sent: string,
+    failed: string,
+    empty-email: string,
+    empty-message: string,
+    privacy: string,
+    language: string,
+    pets-heading: string,
+    pet-hint: string,
+    appearance: string,
+    size: string,
+    volume: string,
+    follow: string,
+    quality: string,
+    drag: string,
+    shake: string,
+    roll: string,
+    idle: string,
+    click: string,
+    physical: string,
+    game-cursor: string,
+    game-hint: string,
+    game-delay: string,
+    park-size: string,
+    park-pose: string,
+    busy: string,
+    action: string,
+    preview: string,
+    apply: string,
+    defaults: string,
+    close: string,
+    saved: string,
+    save-failed: string,
+    invalid-range: string,
+    select-pet: string,
+    reset: string,
+    pause: string,
+    resume: string,
+    exit: string,
+}
+
+component Heading inherits Text {
+    color: #302d2b;
+    font-size: 19px;
+    font-weight: 650;
+    vertical-alignment: center;
+}
+component Note inherits Text {
+    font-size: 12px;
+    color: #716965;
+    wrap: word-wrap;
+}
+component Card inherits Rectangle {
+    background: #ffffff;
+    border-color: #e8e0da;
+    border-width: 1px;
+    border-radius: 14px;
+}
+component PetTile inherits Rectangle {
+    in property <string> name;
+    in property <image> picture;
+    in property <bool> selected;
+    out property <bool> hovered: hit.has-hover;
+    callback chosen();
+    min-width: 92px;
+    height: 108px;
+    border-radius: 10px;
+    border-width: selected ? 2px : 1px;
+    border-color: selected || keyboard.has-focus ? #a76c50 : hit.has-hover ? #cfac95 : #e8e0da;
+    background: selected ? #fff0e5 : hit.has-hover ? #fff8f2 : #faf8f6;
+    VerticalLayout {
+        padding: 7px;
+        spacing: 3px;
+        Image { source: root.picture; image-fit: contain; height: 62px; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 5px;
+            Rectangle {
+                width: 14px; height: 14px; border-radius: 4px;
+                border-width: 1px;
+                border-color: root.selected ? #a76c50 : #b7aaa1;
+                background: root.selected ? #a76c50 : #ffffff;
+                Text { text: root.selected ? "✓" : ""; color: #ffffff; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; }
+            }
+            Text {
+                text: root.name; color: #3c342f; font-size: 11px;
+                wrap: word-wrap; vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+    }
+    keyboard := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " { root.chosen(); return accept; }
+            return reject;
+        }
+    }
+    hit := TouchArea { clicked => { keyboard.focus(); root.chosen(); } }
+    accessible-role: checkbox;
+    accessible-checkable: true;
+    accessible-label: root.name;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.chosen(); }
+}
+component RangeRow inherits HorizontalLayout {
+    in property <string> caption;
+    in property <float> low;
+    in property <float> high;
+    in-out property <float> value;
+    spacing: 9px;
+    Text { text: root.caption; color: #3c342f; width: 132px; wrap: word-wrap; vertical-alignment: center; font-size: 13px; }
+    Slider {
+        minimum: root.low;
+        maximum: root.high;
+        step: 5;
+        value <=> root.value;
+        horizontal-stretch: 1;
+        changed(raw) => {
+            self.value = max(root.low, min(root.high, round(raw / 5) * 5));
+        }
+    }
+    Text { text: "" + round(root.value) + "%"; width: 45px; horizontal-alignment: right; vertical-alignment: center; color: #78533e; font-weight: 600; }
+}
+
+export component SettingsWindow inherits Window {
+    title: "pet-cursor";
+    icon: @image-url("../assets/cat-icon.png");
+    background: #f7f3ef;
+    preferred-width: 940px;
+    preferred-height: 760px;
+    min-width: 720px;
+    min-height: 420px;
+    default-font-size: 13px;
+
+    in property <Labels> labels;
+    in property <[string]> languages;
+    in property <[string]> pet-names;
+    in property <[image]> pet-images;
+    in property <[string]> action-names;
+    in property <[string]> quality-names;
+    in property <[string]> game-modes;
+    in property <[string]> game-delays;
+    in property <[string]> park-sizes;
+    in property <[string]> park-poses;
+    in property <string> current-version;
+    in-out property <string> latest-version;
+    in-out property <int> version-state: 0;
+    in-out property <int> language-index: 2;
+    in-out property <int> selected-pet: 0;
+    in-out property <int> action-index: 0;
+    in-out property <int> quality-index: 2;
+    in-out property <float> scale: 115;
+    in-out property <float> volume: 35;
+    in-out property <float> follow: 100;
+    in-out property <bool> yarn: true;
+    in-out property <bool> shake: true;
+    in-out property <bool> roll: true;
+    in-out property <bool> idle: true;
+    in-out property <bool> click: true;
+    in-out property <bool> strict-mouse: true;
+    in-out property <int> game-mode-index: 0;
+    in-out property <int> game-delay-index: 1;
+    in-out property <int> park-size-index: 0;
+    in-out property <int> park-pose-index: 0;
+    property <bool> parking-selected: game-mode-index != 3 && game-mode-index != 4;
+    in-out property <bool> busy: false;
+
+    in-out property <bool> opened: false;
+    in-out property <bool> feedback-open: false;
+    in-out property <bool> feedback-sending: false;
+    in-out property <int> mood: 0;
+    in-out property <int> feedback-state: 0;
+    in-out property <string> feedback-message;
+    in-out property <string> feedback-email;
+    in-out property <int> save-state: 0;
+    property <int> hovered-pet: -1;
+    property <int> preview-pet: hovered-pet >= 0 ? hovered-pet : selected-pet;
+
+    callback apply();
+    callback reset();
+    callback close-settings();
+    callback language-changed(int);
+    callback preview();
+    callback send-feedback();
+    callback open-project();
+
+    VerticalLayout {
+        padding: 0px;
+        spacing: 0px;
+        Rectangle {
+            background: #ffffff;
+            height: 78px;
+            HorizontalLayout {
+                padding-left: 22px; padding-right: 22px;
+                spacing: 12px;
+                Image { source: @image-url("../assets/cat-icon.png"); width: 47px; height: 47px; image-fit: contain; }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    Text { text: "pet-cursor"; color: #302d2b; font-size: 23px; font-weight: 700; }
+                    Text {
+                        text: root.labels.current + ": " + root.current-version + "   ·   " + root.labels.latest + ": " + (root.version-state == 1 ? root.latest-version : root.version-state == 2 ? root.labels.unavailable : root.labels.checking);
+                        color: #776e67; font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: root.labels.github; clicked => { root.open-project(); } }
+            }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 18px;
+                spacing: 14px;
+                Card {
+                    background: #fff8f1;
+                    min-height: root.feedback-open ? 375px : 100px;
+                    vertical-stretch: 0;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 9px;
+                        Heading { text: root.labels.feedback; height: 25px; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button { text: root.labels.bad; enabled: !root.feedback-sending; clicked => { root.feedback-open = !(root.feedback-open && root.mood == 1); root.mood = 1; } }
+                            Button { text: root.labels.good; enabled: !root.feedback-sending; clicked => { root.feedback-open = !(root.feedback-open && root.mood == 2); root.mood = 2; } }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        if root.feedback-open: VerticalLayout {
+                            spacing: 8px;
+                            Note { text: root.mood == 1 ? root.labels.bad-hint : root.labels.good-hint; min-height: 28px; }
+                            Text { text: root.labels.message; color: #493e35; }
+                            TextEdit { text <=> root.feedback-message; enabled: !root.feedback-sending; height: 82px; }
+                            Text { text: root.labels.email; color: #493e35; }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit { text <=> root.feedback-email; enabled: !root.feedback-sending; horizontal-stretch: 1; }
+                                Button { text: root.feedback-sending ? root.labels.sending : root.labels.send; enabled: !root.feedback-sending; clicked => { root.send-feedback(); } }
+                            }
+                            Note { text: root.labels.privacy; min-height: 28px; }
+                            Note { text: root.feedback-state == 1 ? root.labels.sending : root.feedback-state == 2 ? root.labels.sent : root.feedback-state == 3 ? root.labels.failed : root.feedback-state == 4 ? root.labels.empty-message : root.feedback-state == 5 ? root.labels.empty-email : ""; color: root.feedback-state >= 3 ? #aa4238 : #48735b; min-height: 20px; }
+                        }
+                    }
+                }
+                Card {
+                    height: 70px;
+                    HorizontalLayout {
+                        padding: 14px;
+                        spacing: 16px;
+                        Heading { text: root.labels.language; }
+                        Rectangle { horizontal-stretch: 1; }
+                        ComboBox { model: root.languages; current-index <=> root.language-index; min-width: 245px; selected => { root.language-changed(self.current-index); } }
+                    }
+                }
+                Card {
+                    height: max(555px, gallery-layout.min-height);
+                    vertical-stretch: 0;
+                    gallery-layout := VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        Heading { text: root.labels.pets-heading; height: 23px; }
+                        Note { text: root.labels.pet-hint; min-height: 24px; }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout {
+                                spacing: 8px;
+                                horizontal-stretch: 1;
+                                for row in 4: HorizontalLayout {
+                                    spacing: 8px;
+                                    for col in 4: PetTile {
+                                        name: root.pet-names[row * 4 + col];
+                                        picture: root.pet-images[row * 4 + col];
+                                        selected: root.selected-pet == row * 4 + col;
+                                        chosen => { root.selected-pet = row * 4 + col; }
+                                        changed hovered => {
+                                            if self.hovered { root.hovered-pet = row * 4 + col; }
+                                            else if root.hovered-pet == row * 4 + col { root.hovered-pet = -1; }
+                                        }
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                width: 185px;
+                                border-radius: 12px;
+                                background: #f8eee5;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    alignment: center;
+                                    spacing: 10px;
+                                    Image { source: root.pet-images[root.preview-pet]; image-fit: contain; height: 170px; }
+                                    Text { text: root.pet-names[root.preview-pet]; color: #594436; font-size: 15px; font-weight: 650; wrap: word-wrap; horizontal-alignment: center; }
+                                }
+                            }
+                        }
+                    }
+                }
+                Card {
+                    height: max(283px, game-layout.min-height);
+                    vertical-stretch: 0;
+                    game-layout := VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        Heading { text: root.labels.game-cursor; height: 25px; }
+                        ComboBox { model: root.game-modes; current-index <=> root.game-mode-index; }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Text { text: root.labels.game-delay; color: #3c342f; font-weight: 600; vertical-alignment: center; }
+                            Rectangle { horizontal-stretch: 1; }
+                            ComboBox { model: root.game-delays; current-index <=> root.game-delay-index; min-width: 180px; }
+                        }
+                        Note { text: root.labels.game-hint; min-height: 28px; }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout {
+                                spacing: 4px;
+                                Text { text: root.labels.park-size; color: #3c342f; font-weight: 600; }
+                                ComboBox { model: root.park-sizes; current-index <=> root.park-size-index; enabled: root.parking-selected; }
+                            }
+                            VerticalLayout {
+                                spacing: 4px;
+                                Text { text: root.labels.park-pose; color: #3c342f; font-weight: 600; }
+                                ComboBox { model: root.park-poses; current-index <=> root.park-pose-index; enabled: root.parking-selected; }
+                            }
+                        }
+                    }
+                }
+                Card {
+                    height: max(405px, appearance-layout.min-height);
+                    vertical-stretch: 0;
+                    appearance-layout := VerticalLayout {
+                        padding: 14px;
+                        spacing: 12px;
+                        Heading { text: root.labels.appearance; height: 25px; }
+                        RangeRow { caption: root.labels.size; low: 50; high: 200; value <=> root.scale; }
+                        RangeRow { caption: root.labels.volume; low: 0; high: 100; value <=> root.volume; }
+                        RangeRow { caption: root.labels.follow; low: 25; high: 200; value <=> root.follow; }
+                        HorizontalLayout {
+                            spacing: 9px;
+                            Text { text: root.labels.quality; width: 132px; wrap: word-wrap; vertical-alignment: center; color: #3c342f; }
+                            ComboBox { model: root.quality-names; current-index <=> root.quality-index; horizontal-stretch: 1; }
+                        }
+                        HorizontalLayout {
+                            spacing: 16px;
+                            VerticalLayout {
+                                spacing: 8px;
+                                CheckBox { text: root.labels.drag; checked <=> root.yarn; }
+                                CheckBox { text: root.labels.shake; checked <=> root.shake; }
+                                CheckBox { text: root.labels.roll; checked <=> root.roll; }
+                                CheckBox { text: root.labels.idle; checked <=> root.idle; }
+                            }
+                            VerticalLayout {
+                                spacing: 8px;
+                                CheckBox { text: root.labels.click; checked <=> root.click; }
+                                CheckBox { text: root.labels.physical; checked <=> root.strict-mouse; }
+                                CheckBox { text: root.labels.busy; checked <=> root.busy; }
+                                Rectangle { vertical-stretch: 1; }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 9px;
+                            Text { text: root.labels.action; width: 132px; wrap: word-wrap; vertical-alignment: center; color: #3c342f; }
+                            ComboBox { model: root.action-names; current-index <=> root.action-index; horizontal-stretch: 1; }
+                            Button { text: root.labels.preview; clicked => { root.preview(); } }
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            background: #ffffff;
+            height: 65px;
+            HorizontalLayout {
+                padding: 13px;
+                spacing: 8px;
+                Text { text: root.save-state == 1 ? root.labels.saved : root.save-state == 2 ? root.labels.save-failed : root.save-state == 3 ? root.labels.reset : ""; color: root.save-state == 2 ? #aa4238 : #48735b; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+                Button { text: root.labels.defaults; clicked => { root.reset(); } }
+                Button { text: root.labels.close; clicked => { root.close-settings(); } }
+                Button { text: root.labels.apply; primary: true; clicked => { root.apply(); } }
+            }
+        }
+    }
+}
