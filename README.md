@@ -1,8 +1,10 @@
 # Pet Cursor
 
-<img src="assets/cat-icon.png" width="76" alt="Pet Cursor" />
-
 A little friend for your mouse cursor. Bring a cute animated companion to your Windows desktop, whether you're working, studying or taking a break.
+
+**[Download for Windows](https://github.com/alrowilde/pet-cursor/releases)** · [Report an issue](https://github.com/alrowilde/pet-cursor/issues)
+
+![Pet Cursor — a preview of 16 adorable desktop companions](preview.png)
 
 [Chinese / 中文简体](#zh-cn) · [Chinese (Traditional) / 中文繁體](#zh-tw) · [English / English](#en) · [French / Français](#fr) · [German / Deutsch](#de) · [Japanese / 日本語](#ja) · [Korean / 한국어](#ko) · [Russian / Русский](#ru) · [Spanish / Español](#es) · [Ukrainian / Українська](#uk)
 
